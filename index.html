@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Doubling a Square — Ganita Prakash Grade 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0ede8;--border:#d8d4cc;
+  --text:#1a1814;--text2:#5a5650;--text3:#9a958e;
+  --blue:#2c5f9e;--red:#c0392b;--green:#1a7a4a;
+  --font:'DM Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.page{max-width:800px;margin:0 auto;padding:28px 20px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.title{font-size:22px;font-weight:700;margin-bottom:5px}
+.subtitle{font-size:14px;color:var(--text2);margin-bottom:22px;max-width:520px;line-height:1.5}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:22px;margin-bottom:16px}
+
+/* Slider */
+.size-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.size-row label{font-size:13px;font-weight:500;color:var(--text2);white-space:nowrap}
+.size-row input{flex:1;height:5px;accent-color:var(--red);cursor:pointer}
+.size-val{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--red);min-width:24px}
+
+/* Nav */
+.nav-row{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.btn{padding:8px 20px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;color:var(--text);background:var(--surface);cursor:pointer;font-family:var(--font);transition:all .12s}
+.btn:hover:not(:disabled){border-color:#555}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.go:hover:not(:disabled){background:#1a4a8a}
+.dots{display:flex;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .18s}
+.dot.cur{background:var(--blue);width:20px;border-radius:4px}
+.dot.past{background:#90b0d8}
+
+/* Step explanation */
+.explanation{border-radius:10px;padding:14px 18px;font-size:14px;line-height:1.6;margin-bottom:20px;border:1.5px solid}
+.explanation .ehead{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
+.explanation.e1{background:#eef3ff;border-color:#b8cef0;color:#1a3060}
+.explanation.e2{background:#fff5ee;border-color:#f0d0b0;color:#5a3000}
+.explanation.e3{background:#f0f8ff;border-color:#a0c8f0;color:#003060}
+.explanation.e4{background:#f0faf5;border-color:#90d8b0;color:#0a3820}
+.explanation.e5{background:#fdf5ff;border-color:#d0a8f0;color:#380060}
+
+/* Scene: canvas + HTML labels overlay */
+.scene{position:relative;margin:0 auto}
+canvas{display:block;border-radius:10px;border:1.5px solid var(--border);background:#fafaf9}
+
+/* HTML labels — absolutely positioned relative to .scene */
+.lbl-node{position:absolute;font-family:var(--mono);font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.lbl-node.fade{opacity:0}
+
+/* Bottom fact strip */
+.fact-strip{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fact{flex:1;min-width:140px;border-radius:10px;padding:13px 16px;text-align:center;border:1.5px solid;transition:opacity .25s}
+.fact.blue{background:rgba(44,95,158,.1);border-color:#9ab4dc;color:var(--blue)}
+.fact.red{background:rgba(192,57,43,.1);border-color:#e0a090;color:var(--red)}
+.fact.green{background:rgba(26,122,74,.12);border-color:#8ac8a0;color:var(--green)}
+.fact.dim{opacity:.25}
+.fact .fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin-bottom:3px}
+.fact .fv{font-family:var(--mono);font-size:22px;font-weight:700}
+.fact .fs{font-family:var(--mono);font-size:11px;opacity:.65;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="lbl">Chapter 2 · The Baudhāyana-Pythagoras Theorem</div>
+  <div class="title">Doubling a Square</div>
+  <div class="subtitle">Baudhāyana (c. 800 BCE): "The diagonal of a square produces a square of double the area." Step through to see exactly why.</div>
+
+  <div class="card">
+    <div class="size-row">
+      <label>Side length a =</label>
+      <input type="range" id="slider" min="2" max="8" step="1" value="4">
+      <span class="size-val" id="aDisp">4</span>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" id="bPrev" disabled>Previous</button>
+      <div class="dots" id="dots"></div>
+      <button class="btn go" id="bNext">Next step</button>
+      <button class="btn" id="bReset">Reset</button>
+    </div>
+
+    <div class="explanation e1" id="expl">
+      <div class="ehead" id="explHead">Step 1 of 5</div>
+      <div id="explBody"></div>
+    </div>
+
+    <!-- Scene: canvas + overlaid HTML labels -->
+    <div class="scene" id="scene">
+      <canvas id="cvs"></canvas>
+      <!-- Labels injected by JS -->
+    </div>
+
+    <div class="fact-strip" id="facts">
+      <div class="fact blue dim" id="fOrig">
+        <div class="fl">Original square</div>
+        <div class="fv" id="fOrigV">—</div>
+        <div class="fs" id="fOrigS"></div>
+      </div>
+      <div class="fact red dim" id="fDiag">
+        <div class="fl">Diagonal square</div>
+        <div class="fv" id="fDiagV">—</div>
+        <div class="fs" id="fDiagS"></div>
+      </div>
+      <div class="fact green dim" id="fRatio">
+        <div class="fl">Ratio of areas</div>
+        <div class="fv">× 2</div>
+        <div class="fs">always</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let step = 1, a = 4;
+const MAX_STEP = 5;
+
+const STEPS = [
+  { ec:'e1',
+    text:'This is the <strong>original square</strong> with side length <em>a</em>. Its area is a × a = <strong>a²</strong>. The question Baudhāyana asked: how do we make a single square with <em>twice</em> this area?' },
+  { ec:'e2',
+    text:'Draw the <strong>diagonal</strong> — the line from one corner to the opposite corner. Its length is a√2 (we can verify this later using the theorem itself). Now build a new square that uses this diagonal as its side.' },
+  { ec:'e3',
+    text:'The <strong>diagonal square</strong> sits at 45°, using the diagonal as its side. Area = (a√2)² = <strong>2a²</strong> — but can we see <em>why</em> without algebra?' },
+  { ec:'e4',
+    text:'Draw horizontal and vertical lines through the centre. The original square splits into <strong>2 triangles</strong>. The diagonal square splits into <strong>4 triangles</strong>. All triangles are the same size.' },
+  { ec:'e5',
+    text:'<strong>2 identical triangles = a².</strong> So <strong>4 identical triangles = 2a²</strong>. The diagonal square always contains exactly twice as many triangles — which is why its area is always exactly double. This works for any square!' },
+];
+
+// ── Canvas & layout ────────────────────────────────────────────────────────
+const cvs = document.getElementById('cvs');
+const ctx = cvs.getContext('2d');
+
+// Geometry constants (computed fresh on each draw based on canvas size)
+function geometry(W, H) {
+  // We want comfortable padding for HTML labels outside the shapes
+  // The diagonal square's half-diagonal = a/√2 * scale (in scene units)
+  // We'll set scale so the diagonal square fits with margin
+  const margin = 60; // px from edge to outermost point of diagonal square
+  // diagonal square half-diagonal = a * scale / √2 * √2 = a * scale
+  // ... wait: diagonal square has side = a√2, its half-diagonal = a√2/√2 * √2... 
+  // Diagonal square side = d = a√2. Its half-diagonal = d/√2 = a. Bounding box: 2a × 2a rotated 45°
+  // Bounding box of the rotated square = d × d where d = a√2, displayed as a diamond: width = a√2, height = a√2
+  // Actually: for a square of side s at 45°, the bounding box is s × s (same). Width = s√2/√2... 
+  // Let me just compute: vertices of diagonal square are at distance (a√2)/√2 = a from centre, at ±45°.
+  // So vertex distance from centre = a (same as half the original square's diagonal). 
+  // Bounding box of diagonal square: from (-a, 0) to (a, 0) horizontally, (-a,0)→(a,0) vertically = 2a × 2a
+  // So total needed canvas in both directions: 2a (for diagonal square) 
+  const scale = Math.min((W - 2 * margin) / (2 * a), (H - 2 * margin) / (2 * a));
+  const sq = a * scale;         // side of original square in px
+  const hd = a * scale;         // half-diagonal of diagonal square = a * scale (distance from centre to vertex)
+  const cx = W / 2, cy = H / 2;
+  return { scale, sq, hd, cx, cy,
+    ox: cx - sq / 2, oy: cy - sq / 2,  // original square top-left
+    dPts: [                              // diagonal square vertices
+      { x: cx,      y: cy - hd },       // top
+      { x: cx + hd, y: cy      },       // right
+      { x: cx,      y: cy + hd },       // bottom
+      { x: cx - hd, y: cy      },       // left
+    ]
+  };
+}
+
+function resize() {
+  const PR = window.devicePixelRatio || 1;
+  const W = document.getElementById('scene').clientWidth;
+  const H = Math.round(Math.min(W * 0.75, 440));
+  cvs.width = W * PR; cvs.height = H * PR;
+  cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
+  ctx.scale(PR, PR);
+  render();
+}
+
+// ── Drawing ────────────────────────────────────────────────────────────────
+function drawScene() {
+  const PR = window.devicePixelRatio || 1;
+  const W = cvs.width / PR, H = cvs.height / PR;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fafaf9'; ctx.fillRect(0, 0, W, H);
+
+  const g = geometry(W, H);
+  const { sq, hd, cx, cy, ox, oy, dPts } = g;
+
+  // ── Diagonal square (steps 3+) ────────────────────────────────────────
+  if (step >= 3) {
+    // In step 4+: colour the 4 triangles alternately
+    if (step >= 4) {
+      const tFills = ['rgba(26,122,74,.22)', 'rgba(44,95,158,.18)', 'rgba(26,122,74,.22)', 'rgba(44,95,158,.18)'];
+      dPts.forEach((p, i) => {
+        const nxt = dPts[(i + 1) % 4];
+        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(p.x,p.y); ctx.lineTo(nxt.x,nxt.y); ctx.closePath();
+        ctx.fillStyle = tFills[i]; ctx.fill();
+      });
+    } else {
+      ctx.beginPath();
+      dPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(192,57,43,.1)'; ctx.fill();
+    }
+    // Outline
+    ctx.beginPath();
+    dPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+
+  // ── Original square (always) ──────────────────────────────────────────
+  // In step 4+: colour the 2 triangles
+  if (step >= 4) {
+    // Top-left triangle (above diagonal)
+    ctx.beginPath();
+    ctx.moveTo(ox, oy); ctx.lineTo(ox + sq, oy); ctx.lineTo(ox + sq, oy + sq); ctx.closePath();
+    ctx.fillStyle = 'rgba(26,122,74,.22)'; ctx.fill();
+    // Bottom-right triangle (below diagonal)
+    ctx.beginPath();
+    ctx.moveTo(ox, oy); ctx.lineTo(ox + sq, oy + sq); ctx.lineTo(ox, oy + sq); ctx.closePath();
+    ctx.fillStyle = 'rgba(44,95,158,.18)'; ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(44,95,158,.15)';
+    ctx.fillRect(ox, oy, sq, sq);
+  }
+  ctx.strokeStyle = '#2c5f9e'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(ox, oy, sq, sq);
+
+  // ── Diagonal line (steps 2+) ──────────────────────────────────────────
+  if (step >= 2) {
+    ctx.beginPath();
+    ctx.moveTo(ox + sq, oy);    // top-right of original
+    ctx.lineTo(ox, oy + sq);    // bottom-left of original
+    ctx.strokeStyle = step === 2 ? '#c0392b' : 'rgba(192,57,43,.5)';
+    ctx.lineWidth = step === 2 ? 3 : 1.5;
+    ctx.setLineDash(step === 2 ? [] : [4, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ── Cross-hair lines (steps 4+) ───────────────────────────────────────
+  if (step >= 4) {
+    ctx.strokeStyle = 'rgba(80,80,80,.35)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, cy - hd - 8); ctx.lineTo(cx, cy + hd + 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - hd - 8, cy); ctx.lineTo(cx + hd + 8, cy); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Right-angle marker on original square (step 1)
+  if (step === 1) {
+    const rm = Math.min(12, sq * 0.1);
+    ctx.strokeStyle = '#2c5f9e'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(ox, oy + sq - rm, rm, rm);
+  }
+}
+
+// ── HTML labels ────────────────────────────────────────────────────────────
+function placeLabels() {
+  const scene = document.getElementById('scene');
+  // Remove old labels
+  scene.querySelectorAll('.lbl-node').forEach(n => n.remove());
+
+  const PR = window.devicePixelRatio || 1;
+  const W = cvs.width / PR, H = cvs.height / PR;
+  const g = geometry(W, H);
+  const { sq, hd, cx, cy, ox, oy, dPts } = g;
+
+  // Helper: create a label div
+  function lbl(text, x, y, color, size = 13, anchor = 'center') {
+    const el = document.createElement('div');
+    el.className = 'lbl-node';
+    el.innerHTML = text;
+    el.style.color = color;
+    el.style.fontSize = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    if (anchor === 'center') el.style.transform = 'translate(-50%,-50%)';
+    if (anchor === 'left')   el.style.transform = 'translateY(-50%)';
+    if (anchor === 'right')  el.style.transform = 'translate(-100%,-50%)';
+    scene.appendChild(el);
+  }
+
+  const fs = Math.max(11, Math.min(15, sq * 0.12)); // scale font with square size
+
+  // ── Step 1+: original square labels ──────────────────────────────────
+  // Side label — above the square, centred
+  lbl(`a = ${a}`, cx, oy - 20, '#2c5f9e', fs + 1);
+
+  // Area label — inside the square, but not if triangles are drawn (they'd cover it)
+  if (step <= 3) {
+    lbl(`a² = ${a*a}`, cx, cy, '#2c5f9e', fs - 1);
+  }
+
+  // Left side label
+  lbl('a', ox - 18, cy, '#2c5f9e', fs, 'center');
+
+  // ── Step 2+: diagonal label ──────────────────────────────────────────
+  if (step === 2) {
+    // Label alongside the diagonal, upper-right half
+    // Diagonal goes from top-right (ox+sq, oy) to bottom-left (ox, oy+sq)
+    // Midpoint + perpendicular offset to the upper-right
+    const dmx = ox + sq * 0.7, dmy = oy + sq * 0.3;
+    lbl('diagonal<br>= a√2', dmx + 14, dmy - 14, '#c0392b', fs - 1, 'left');
+  }
+
+  // ── Step 3+: diagonal square labels ─────────────────────────────────
+  if (step >= 3) {
+    // Side label — on the top-right edge of the diagonal square, outside
+    const edgeMx = (dPts[0].x + dPts[1].x) / 2;
+    const edgeMy = (dPts[0].y + dPts[1].y) / 2;
+    lbl('side = a√2', edgeMx + 18, edgeMy - 10, '#c0392b', fs - 1, 'left');
+
+    // Area label — below the diagonal square, well outside it
+    lbl(`Area = 2a² = ${2*a*a}`, cx, cy + hd + 28, '#c0392b', fs);
+  }
+
+  // ── Step 4+: triangle labels ─────────────────────────────────────────
+  if (step >= 4) {
+    // Original square: "2 triangles" — label the two halves
+    // Top-right triangle centroid
+    const triOrigA = { x: ox + sq * 0.67, y: oy + sq * 0.33 };
+    const triOrigB = { x: ox + sq * 0.33, y: oy + sq * 0.67 };
+    lbl('▲', triOrigA.x, triOrigA.y, 'rgba(26,122,74,.7)', fs - 1);
+    lbl('▲', triOrigB.x, triOrigB.y, 'rgba(44,95,158,.7)', fs - 1);
+
+    // "2 triangles" label left of the original square
+    lbl('2 triangles', ox - 14, cy, '#1a7a4a', fs - 1, 'right');
+
+    // Diagonal square: label inside each of 4 triangles
+    const offset = hd * 0.52;
+    [
+      { x: cx,           y: cy - offset, c: 'rgba(26,122,74,.85)'  },
+      { x: cx + offset,  y: cy,          c: 'rgba(44,95,158,.85)'  },
+      { x: cx,           y: cy + offset, c: 'rgba(26,122,74,.85)'  },
+      { x: cx - offset,  y: cy,          c: 'rgba(44,95,158,.85)'  },
+    ].forEach(t => lbl('▲', t.x, t.y, t.c, fs - 1));
+
+    // "4 triangles" below the diagonal square
+    lbl('4 triangles', cx, cy + hd + 46, '#1a7a4a', fs - 1);
+  }
+
+  // ── Step 5: summary labels ───────────────────────────────────────────
+  if (step >= 5) {
+    lbl(`= a² = ${a*a}`, cx, cy + hd + 64, '#c0392b', fs - 1);
+  }
+}
+
+// ── Fact strip ─────────────────────────────────────────────────────────────
+function updateFacts() {
+  document.getElementById('fOrigV').textContent = a * a;
+  document.getElementById('fOrigS').textContent = `a² = ${a}² = ${a*a}`;
+  document.getElementById('fDiagV').textContent = 2 * a * a;
+  document.getElementById('fDiagS').textContent = `2a² = 2×${a}² = ${2*a*a}`;
+
+  document.getElementById('fOrig').classList.toggle('dim', false);
+  document.getElementById('fDiag').classList.toggle('dim', step < 3);
+  document.getElementById('fRatio').classList.toggle('dim', step < 3);
+}
+
+// ── Explanation ─────────────────────────────────────────────────────────────
+function updateExpl() {
+  const s = STEPS[step - 1];
+  const el = document.getElementById('expl');
+  el.className = 'explanation ' + s.ec;
+  document.getElementById('explHead').textContent = `Step ${step} of ${MAX_STEP}`;
+  document.getElementById('explBody').innerHTML = s.text;
+}
+
+// ── Dots ───────────────────────────────────────────────────────────────────
+function updateDots() {
+  const el = document.getElementById('dots');
+  el.innerHTML = '';
+  for (let i = 1; i <= MAX_STEP; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === step ? ' cur' : i < step ? ' past' : '');
+    el.appendChild(d);
+  }
+}
+
+// ── Main render ────────────────────────────────────────────────────────────
+function render() {
+  drawScene();
+  placeLabels();
+  updateExpl();
+  updateFacts();
+  updateDots();
+  document.getElementById('bPrev').disabled = step <= 1;
+  document.getElementById('bNext').disabled = step >= MAX_STEP;
+  document.getElementById('bNext').textContent = step >= MAX_STEP ? 'Done' : 'Next step';
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+document.getElementById('bNext').onclick = () => { if (step < MAX_STEP) { step++; render(); } };
+document.getElementById('bPrev').onclick = () => { if (step > 1) { step--; render(); } };
+document.getElementById('bReset').onclick = () => { step = 1; render(); };
+document.getElementById('slider').oninput = e => {
+  a = parseInt(e.target.value);
+  document.getElementById('aDisp').textContent = a;
+  render();
+};
+
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>
